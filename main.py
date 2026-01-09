@@ -1,34 +1,55 @@
 # from datetime import date
 #  pip install flet[all]
-import flet as ft
-from datetime import datetime
+# from datetime import date
+# pip install flet[all]
+import flet as ft 
 
 def main(page: ft.Page):
-    page.title = "Мое первое придлажение!"
+    page.title = "Мое первое приложение!"
     page.theme_mode = ft.ThemeMode.LIGHT
 
-    text_hello = ft.Text(value="hello world")
-    user_time = datetime.now().strftime("%d:%m:%y - %H:%M:%S")
-    
+    greeting_history = []
+
+    greeting_text = ft.Text('История приветствий:') 
+
+    text_hello = ft.Text(value='Hello world')
+
     def on_button_click(_):
         name = name_input.value.strip()
         print(name)
 
         if name:
             text_hello.color = None
-            text_hello.value = f"Hello {name}, {user_time}"
+            text_hello.value = f"Hello {name}"
             name_input.value = None
+
+            greeting_history.append(name)
+            # print(greeting_history)
+            greeting_text.value = 'История приветствий: \n' + "\n".join(greeting_history)
         else:
-            text_hello.value = "Введите корректное имя"
+            text_hello.value = 'Введите корректное имя'
             text_hello.color = ft.Colors.RED
-        page.update()
+            
+        # page.update() 
 
-   
-    elevated_text = ft.ElevatedButton("SEND", icon=ft.Icons.SEND, on_click=on_button_click)
+    elevated_button = ft.ElevatedButton('SEND', icon=ft.Icons.SEND, on_click=on_button_click)
 
-    name_input = ft.TextField(label='Введите имя', on_submit = on_button_click)
+    def clear_history(_):
+        # print(greeting_history)
+        greeting_history.clear()
+        # print(greeting_history)
+        greeting_text.value = 'История приветствий:'
 
-    page.add(text_hello, name_input, elevated_text)
+    clear_button = ft.IconButton(icon=ft.Icons.DELETE, on_click=clear_history)
 
-ft.app(target=main, view=ft.AppView.WEB_BROWSER)
+    name_input = ft.TextField(label='Введите имя', on_submit=on_button_click, expand=True)
+
+    main_object = ft.Row([name_input, elevated_button, clear_button])
+
+    text_row = ft.Row([text_hello], alignment=ft.MainAxisAlignment.CENTER)
+
+    page.add(text_row, main_object, greeting_text)
+
+
+ft.app(target=main)
 
